@@ -2,7 +2,7 @@
 // Works on Windows (bat) and Linux (sh) Jenkins agents.
 // Requirement: Python 3 must be on the PATH of the account that runs Jenkins.
 
-def run(String cmd) {
+def runCmd(String cmd) {
     if (isUnix()) { sh cmd } else { bat cmd }
 }
 
@@ -32,11 +32,11 @@ pipeline {
 
         stage('Install') {
             steps {
-                run("${env.PYTHON_CMD} -m venv .venv")
+                script { runCmd("${env.PYTHON_CMD} -m venv .venv") }
                 script {
                     def py = isUnix() ? '.venv/bin/python' : '.venv\\Scripts\\python'
-                    run("${py} -m pip install --upgrade pip")
-                    run("${py} -m pip install -r requirements.txt -r requirements-dev.txt")
+                    runCmd("${py} -m pip install --upgrade pip")
+                    runCmd("${py} -m pip install -r requirements.txt -r requirements-dev.txt")
                 }
             }
         }
@@ -47,7 +47,7 @@ pipeline {
                 catchError(buildResult: 'SUCCESS', stageResult: 'UNSTABLE') {
                     script {
                         def py = isUnix() ? '.venv/bin/python' : '.venv\\Scripts\\python'
-                        run("${py} -m flake8 .")
+                        runCmd("${py} -m flake8 .")
                     }
                 }
             }
@@ -57,7 +57,7 @@ pipeline {
             steps {
                 script {
                     def py = isUnix() ? '.venv/bin/python' : '.venv\\Scripts\\python'
-                    run("${py} -m pytest -q --junitxml=test-results.xml")
+                    runCmd("${py} -m pytest -q --junitxml=test-results.xml")
                 }
             }
             post {
