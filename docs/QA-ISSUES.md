@@ -1,10 +1,22 @@
 # QA bug list: NetBot-L1
 
-Each item below is one GitHub Issue. Create it with **Issues > New issue**,
-paste the title and body, and add the label shown. Test names refer to the
-files in `tests/`. Each bug has a test marked `@unittest.expectedFailure`.
-When the bug is fixed, remove that decorator so the test becomes a normal
-regression test.
+Updated 8 December 2026 after Juliana's `bot.py`, `config.py` and
+`netconf_ops.py` changes. Each item below is one GitHub Issue. Create it with
+**Issues > New issue**, paste the title and body, and add the label shown.
+Test names refer to the files in `tests/`. Each open bug has a test marked
+`@unittest.expectedFailure`. When the bug is fixed, pytest reports that test as
+an unexpected success. Remove the decorator and the `BUG` in the name so it
+becomes a normal regression test.
+
+## Fixed since the first version of this list
+
+- `config.validate()` crashed with a NameError.
+- `.env` used `DEVICE_USERNAME` but `config.py` read `DEVICE_USER`.
+- `configure_interface_description` was defined twice.
+- `/show` returned raw XML. It now returns a short summary.
+- The approved-user list is now enforced in `bot.py`
+  (covered by `tests/test_bot.py`).
+- `netconf_ops.py` no longer prints at import.
 
 ---
 
@@ -18,34 +30,16 @@ regression test.
 **Why it matters:** Shutting it down cuts the bot off from the device. On a sandbox it can also lock everyone out.
 **Test:** `tests/test_command_handler.py::test_BUG_management_interface_cannot_be_shut_down`
 
-## 2. Approved-user list is not enforced
-
-**Labels:** bug, high
-**Assigned to:** Juliana
-
-**What happens:** `config.ALLOWED_USERS` exists but nothing checks it. `execute_command()` has no sender argument, so any user in the room can change the device.
-**Expected:** Commands from a user not in `ALLOWED_USERS` are refused with a polite message. The report (section 4.2) and test T3 both depend on this.
-**Test:** `tests/test_command_handler.py::test_BUG_unauthorised_user_is_refused`
-
-## 3. /show returns raw XML that is too long for Webex
+## 2. Interface abbreviations and wrong case are accepted but not converted
 
 **Labels:** bug, medium
 **Assigned to:** Juliana
 
-**What happens:** `/show` returns the full XML from the device (about 20,000 characters in a mocked example). Webex rejects long messages (about 7,000 characters).
-**Expected:** The bot sends a short summary (name, description, enabled state) or truncates the text.
-**Test:** `tests/test_command_handler.py::test_BUG_show_output_fits_in_a_webex_message`
-
-## 4. Interface abbreviations and wrong case are accepted but not converted
-
-**Labels:** bug, medium
-**Assigned to:** Juliana
-
-**What happens:** `Gi1` and `gigabitethernet1` pass validation, but they are sent to the device as typed. The device expects the full name `GigabitEthernet1`, so the change fails there.
+**What happens:** `Gi1` and `gigabitethernet1` pass validation, but they are sent to the device as typed. The device expects the full name `GigabitEthernet1`, so the change is likely to fail there.
 **Expected:** Normalise to the full, correctly capitalised name before sending, or reject abbreviations.
 **Tests:** `tests/test_commands.py::test_BUG_abbreviation_is_normalised_to_full_name` and `test_BUG_interface_name_case_is_normalised`
 
-## 5. Hostname change reads the whole running-config
+## 3. Hostname change reads the whole running-config
 
 **Labels:** bug, medium
 **Assigned to:** Juliana
@@ -54,16 +48,7 @@ regression test.
 **Expected:** Use a subtree filter on `native/hostname`, the same way `get_interface_config` filters by interface.
 **Test:** `tests/test_netconf_ops.py::test_BUG_hostname_read_uses_a_filter`
 
-## 6. Duplicate function definition in netconf_ops.py
-
-**Labels:** bug, low
-**Assigned to:** Juliana
-
-**What happens:** `configure_interface_description` is defined twice. The first copy is dead code and does not escape its input.
-**Expected:** Keep only the second (verified) version.
-**Test:** `tests/test_netconf_ops.py::test_BUG_duplicate_function_definitions`
-
-## 7. get_interface_config does not escape the interface name
+## 4. get_interface_config does not escape the interface name
 
 **Labels:** bug, low
 **Assigned to:** Juliana
@@ -72,7 +57,7 @@ regression test.
 **Expected:** Escape the name, as the other functions do.
 **Test:** `tests/test_netconf_ops.py::test_BUG_get_interface_config_escapes_name`
 
-## 8. Hostnames ending in a hyphen are accepted
+## 5. Hostnames ending in a hyphen are accepted
 
 **Labels:** bug, low
 **Assigned to:** Juliana
@@ -81,7 +66,7 @@ regression test.
 **Expected:** Rejected. A hostname must not end with a hyphen.
 **Test:** `tests/test_commands.py::test_BUG_hostname_must_not_end_with_hyphen`
 
-## 9. Descriptions containing a newline are accepted
+## 6. Descriptions containing a newline are accepted
 
 **Labels:** bug, low
 **Assigned to:** Juliana
@@ -90,10 +75,22 @@ regression test.
 **Expected:** Reject it, or collapse it to one line.
 **Test:** `tests/test_commands.py::test_BUG_description_must_be_single_line`
 
-## 10. Housekeeping: import-time prints, unused variable, style warnings
+## 7. Housekeeping: unused code, style warnings, README
 
 **Labels:** bug, low
-**Assigned to:** Juliana
+**Assigned to:** Juliana (README: Kyleen)
 
-**What happens:** `netconf_ops.py` prints the device host and port when it is imported. `command_handler.py` has an unused `result` variable (flake8 F841). flake8 reports about 20 style warnings.
-**Expected:** No prints at import, no unused variables, and a clean flake8 run.
+**What happens:**
+- flake8 reports an unused import in `netconf_ops.py` (`load_dotenv`, F401) and an unused variable in `command_handler.py` (`result`, F841).
+- flake8 also reports a number of style warnings (comment format, blank lines, spacing in `config.py`, missing newline at end of file).
+- `README.md` is still the original two-line stub. The report (section 4.3) says it explains setup, environment variables, commands and how to run the tests.
+
+**Expected:** A clean flake8 run, and a README with setup steps, the `.env` variable names, the command list and `python -m pytest -q`.
+
+## 8. Lab-only security shortcut to document
+
+**Labels:** documentation, low
+**Assigned to:** Kyleen
+
+**What happens:** `netconf_ops.py` connects with `hostkey_verify=False`, so the router's SSH host key is not checked.
+**Expected:** Acceptable for a lab, but it should be listed under Limitations in the report.
