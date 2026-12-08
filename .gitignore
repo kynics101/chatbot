@@ -1,7 +1,19 @@
+@"
+# Secrets
 .env
-.venv/
-.venv-1/
+.env.*
+!.env.example
+
+# Python
 __pycache__/
+*.pyc
+venv/
+.venv/
+
+# Test output
 .pytest_cache/
-.vscode/
 test-results.xml
+
+# Editor
+.vscode/
+"@ | Set-Content -Encoding utf8 .gitignore

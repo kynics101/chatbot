@@ -1,19 +1,16 @@
+#communicates with the Cisco router and to apply config changes
 
+from config import (
+    DEVICE_HOST,
+    DEVICE_PORT,
+    DEVICE_USERNAME,
+    DEVICE_PASSWORD
+)
 
 from xml.sax.saxutils import escape
-import os
+
 from dotenv import load_dotenv
 from ncclient import manager
-
-load_dotenv(override=True)
-
-DEVICE_HOST = os.getenv("DEVICE_HOST")
-DEVICE_PORT = int(os.getenv("DEVICE_PORT", 830))
-DEVICE_USERNAME = os.getenv("DEVICE_USERNAME")
-DEVICE_PASSWORD = os.getenv("DEVICE_PASSWORD")
-
-print("NETCONF target:", DEVICE_HOST)
-print("NETCONF port:", DEVICE_PORT)
 
 
 def get_interface_config(interface):
@@ -50,42 +47,6 @@ def get_interface_config(interface):
         return result.data_xml
 
 #/description
-
-def configure_interface_description(interface, description):
-    """Update an interface description through NETCONF."""
-
-    if not all([DEVICE_HOST, DEVICE_USERNAME, DEVICE_PASSWORD]):
-        raise ValueError("Missing router credentials in .env")
-
-    config_xml = f"""
-    <config>
-        <interfaces xmlns="urn:ietf:params:xml:ns:yang:ietf-interfaces">
-            <interface>
-                <name>{interface}</name>
-                <description>{description}</description>
-            </interface>
-        </interfaces>
-    </config>
-    """
-
-    with manager.connect(
-        host=DEVICE_HOST,
-        port=DEVICE_PORT,
-        username=DEVICE_USERNAME,
-        password=DEVICE_PASSWORD,
-        hostkey_verify=False,
-        device_params={"name": "iosxe"},
-        timeout=30,
-        allow_agent=False,
-        look_for_keys=False
-    ) as connection:
-
-        result = connection.edit_config(
-            target="running",
-            config=config_xml
-        )
-
-        return result
 
 def configure_interface_description(interface, description):
     """Update and verify an interface description through NETCONF."""
