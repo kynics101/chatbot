@@ -137,8 +137,7 @@ class TestKnownBugs(NetconfBase):
         flt = self.conn.get_config.call_args.kwargs["filter"][1]
         self.assertNotIn("<x>", flt)
 
-    @unittest.expectedFailure
-    def test_BUG_duplicate_function_definitions(self):
+    def test_no_duplicate_function_definitions(self):
         import inspect
         src = inspect.getsource(netconf_ops)
         self.assertEqual(src.count("def configure_interface_description"), 1)

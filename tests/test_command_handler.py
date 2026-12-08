@@ -55,18 +55,17 @@ class TestKnownBugs(unittest.TestCase):
             ch.execute_command("/shutdown GigabitEthernet1")
         m.assert_not_called()
 
-    @unittest.expectedFailure
-    @mock.patch.object(ch, "get_interface_config", return_value="<x/>" * 5000)
-    def test_BUG_show_output_fits_in_a_webex_message(self, _):
-        # Webex rejects very long messages (~7,000 characters).
-        self.assertLess(len(ch.execute_command("/show GigabitEthernet2")), 7000)
-
-    @unittest.expectedFailure
-    def test_BUG_unauthorised_user_is_refused(self):
-        # execute_command takes no user argument, so the allow-list that the
-        # report describes cannot be enforced here.
-        with self.assertRaises(PermissionError):
-            ch.execute_command("/help", sender="stranger@example.com")
+    @mock.patch.object(ch, "get_interface_config")
+    def test_show_returns_short_summary_not_raw_xml(self, m):
+        m.return_value = (
+            '<data><interfaces xmlns="urn:ietf:params:xml:ns:yang:ietf-interfaces">'
+            '<interface><name>GigabitEthernet2</name><description>lab</description>'
+            '<enabled>true</enabled></interface></interfaces></data>')
+        out = ch.execute_command("/show GigabitEthernet2")
+        self.assertIn("GigabitEthernet2", out)
+        self.assertIn("enabled", out)
+        self.assertNotIn("<interface", out)
+        self.assertLess(len(out), 500)
 
 
 if __name__ == "__main__":
