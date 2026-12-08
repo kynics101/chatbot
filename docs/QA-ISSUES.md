@@ -9,6 +9,7 @@ regression test.
 ---
 
 ## 1. Management interface can be shut down
+
 **Labels:** bug, high
 **Assigned to:** Juliana
 
@@ -18,6 +19,7 @@ regression test.
 **Test:** `tests/test_command_handler.py::test_BUG_management_interface_cannot_be_shut_down`
 
 ## 2. Approved-user list is not enforced
+
 **Labels:** bug, high
 **Assigned to:** Juliana
 
@@ -25,23 +27,8 @@ regression test.
 **Expected:** Commands from a user not in `ALLOWED_USERS` are refused with a polite message. The report (section 4.2) and test T3 both depend on this.
 **Test:** `tests/test_command_handler.py::test_BUG_unauthorised_user_is_refused`
 
-## 3. config.validate() crashes with NameError
-**Labels:** bug, high
-**Assigned to:** Juliana
+## 3. /show returns raw XML that is too long for Webex
 
-**What happens:** `config.validate()` raises `NameError: name 'DEVICE_PASSWORD' is not defined`. The variable is named `DEVICE_PASS`.
-**Expected:** `validate()` returns normally when all variables are set and lists the missing ones otherwise.
-**Test:** `tests/test_config.py::test_BUG_validate_passes_when_all_vars_set`
-
-## 4. config.py and netconf_ops.py use different settings
-**Labels:** bug, medium
-**Assigned to:** Juliana
-
-**What happens:** `config.py` reads `DEVICE_USER` but `.env` defines `DEVICE_USERNAME`. `netconf_ops.py` ignores `config.py` and loads `.env` by itself.
-**Expected:** One place loads the settings, with one set of names used everywhere.
-**Test:** `tests/test_config.py::test_BUG_username_variable_matches_dotenv_name`
-
-## 5. /show returns raw XML that is too long for Webex
 **Labels:** bug, medium
 **Assigned to:** Juliana
 
@@ -49,7 +36,8 @@ regression test.
 **Expected:** The bot sends a short summary (name, description, enabled state) or truncates the text.
 **Test:** `tests/test_command_handler.py::test_BUG_show_output_fits_in_a_webex_message`
 
-## 6. Interface abbreviations and wrong case are accepted but not converted
+## 4. Interface abbreviations and wrong case are accepted but not converted
+
 **Labels:** bug, medium
 **Assigned to:** Juliana
 
@@ -57,7 +45,8 @@ regression test.
 **Expected:** Normalise to the full, correctly capitalised name before sending, or reject abbreviations.
 **Tests:** `tests/test_commands.py::test_BUG_abbreviation_is_normalised_to_full_name` and `test_BUG_interface_name_case_is_normalised`
 
-## 7. Hostname change reads the whole running-config
+## 5. Hostname change reads the whole running-config
+
 **Labels:** bug, medium
 **Assigned to:** Juliana
 
@@ -65,7 +54,8 @@ regression test.
 **Expected:** Use a subtree filter on `native/hostname`, the same way `get_interface_config` filters by interface.
 **Test:** `tests/test_netconf_ops.py::test_BUG_hostname_read_uses_a_filter`
 
-## 8. Duplicate function definition in netconf_ops.py
+## 6. Duplicate function definition in netconf_ops.py
+
 **Labels:** bug, low
 **Assigned to:** Juliana
 
@@ -73,7 +63,8 @@ regression test.
 **Expected:** Keep only the second (verified) version.
 **Test:** `tests/test_netconf_ops.py::test_BUG_duplicate_function_definitions`
 
-## 9. get_interface_config does not escape the interface name
+## 7. get_interface_config does not escape the interface name
+
 **Labels:** bug, low
 **Assigned to:** Juliana
 
@@ -81,7 +72,8 @@ regression test.
 **Expected:** Escape the name, as the other functions do.
 **Test:** `tests/test_netconf_ops.py::test_BUG_get_interface_config_escapes_name`
 
-## 10. Hostnames ending in a hyphen are accepted
+## 8. Hostnames ending in a hyphen are accepted
+
 **Labels:** bug, low
 **Assigned to:** Juliana
 
@@ -89,7 +81,8 @@ regression test.
 **Expected:** Rejected. A hostname must not end with a hyphen.
 **Test:** `tests/test_commands.py::test_BUG_hostname_must_not_end_with_hyphen`
 
-## 11. Descriptions containing a newline are accepted
+## 9. Descriptions containing a newline are accepted
+
 **Labels:** bug, low
 **Assigned to:** Juliana
 
@@ -97,7 +90,8 @@ regression test.
 **Expected:** Reject it, or collapse it to one line.
 **Test:** `tests/test_commands.py::test_BUG_description_must_be_single_line`
 
-## 12. Housekeeping: import-time prints, unused variable, style warnings
+## 10. Housekeeping: import-time prints, unused variable, style warnings
+
 **Labels:** bug, low
 **Assigned to:** Juliana
 
